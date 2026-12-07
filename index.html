@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculez les intérêts simples et le montant final de votre épargne.">
+  <title>Calculateur d’intérêt simple</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <span class="eyebrow">SIMULATEUR D’ÉPARGNE</span>
+      <h1>Faites grandir votre épargne.</h1>
+      <p>Estimez les intérêts simples générés par votre placement en quelques secondes.</p>
+    </header>
+
+    <section class="calculator" aria-labelledby="calculator-title">
+      <div class="card-heading">
+        <div>
+          <span class="step">VOTRE SIMULATION</span>
+          <h2 id="calculator-title">Calcul des intérêts</h2>
+        </div>
+        <span class="badge" aria-hidden="true">I = C × T × D</span>
+      </div>
+
+      <form id="interest-form">
+        <div class="field">
+          <label for="capital">Capital initial</label>
+          <div class="input-wrap">
+            <input id="capital" name="capital" type="number" min="0.01" step="0.01" placeholder="Ex. 5 000" required>
+            <span>€</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rate">Taux d’intérêt annuel</label>
+          <div class="input-wrap">
+            <input id="rate" name="rate" type="number" min="0" step="0.01" placeholder="Ex. 3,5" required>
+            <span>%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="duration">Durée du placement</label>
+          <div class="input-wrap">
+            <input id="duration" name="duration" type="number" min="0" step="0.1" placeholder="Ex. 4" required>
+            <span>ans</span>
+          </div>
+        </div>
+        <button type="submit">Calculer mes intérêts <span aria-hidden="true">→</span></button>
+      </form>
+
+      <p class="error" id="error-message" role="alert" hidden></p>
+      <div class="result" id="result" aria-live="polite" hidden>
+        <div class="result-line">
+          <div><span class="result-label">Intérêts générés</span><strong id="interest-result">0,00 €</strong></div>
+          <span class="result-icon" aria-hidden="true">↗</span>
+        </div>
+        <div class="total-line">
+          <span>Montant total après placement</span>
+          <strong id="total-result">0,00 €</strong>
+        </div>
+      </div>
+
+      <div class="formula">
+        <strong>La formule des intérêts simples</strong>
+        <p><span>I = C × T × D</span> — C : capital, T : taux annuel (en décimal), D : durée en années.</p>
+        <small>Simulation indicative. Elle ne tient pas compte des impôts, frais ou modalités propres à votre banque.</small>
+      </div>
+    </section>
+    <footer>Un outil pédagogique pour mieux comprendre votre épargne.</footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('interest-form');
+    const result = document.getElementById('result');
+    const errorMessage = document.getElementById('error-message');
+    const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const capital = Number(form.elements.capital.value);
+      const annualRate = Number(form.elements.rate.value);
+      const duration = Number(form.elements.duration.value);
+
+      if (!Number.isFinite(capital) || !Number.isFinite(annualRate) || !Number.isFinite(duration) || capital <= 0 || annualRate < 0 || duration < 0) {
+        errorMessage.textContent = 'Saisissez un capital supérieur à zéro et un taux et une durée positifs ou nuls.';
+        errorMessage.hidden = false;
+        result.hidden = true;
+        return;
+      }
+
+      errorMessage.hidden = true;
+      const interest = capital * (annualRate / 100) * duration;
+      document.getElementById('interest-result').textContent = euro.format(interest);
+      document.getElementById('total-result').textContent = euro.format(capital + interest);
+      result.hidden = false;
+    });
+  </script>
+</body>
+</html>
